@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>나의 p5.js 포트폴리오</title>
+  
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/variable/pretendardvariable.css" />
+  
+  <style>
+    body { 
+      font-family: 'Pretendard Variable', Pretendard, sans-serif;
+      background-color: #f0f4f8; /* 배경색 살짝 딥하게 변경하여 빛이 돋보이게 함 */
+      color: #333;
+      margin: 0;
+      padding: 40px 20px;
+      min-height: 100vh;
+      box-sizing: border-box;
+      min-width: 1400px;
+      overflow-x: hidden; 
+      position: relative;
+    }
+
+    /* --- 화려하고 다이내믹한 배경 요소 시작 --- */
+    
+    /* 1. 화면 전체를 떠다니는 커다란 파스텔 오라(빛) */
+    .ambient-light {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(100px);
+      z-index: -2;
+      opacity: 0.6;
+      animation: floatOrb infinite alternate ease-in-out;
+    }
+    .light-1 { width: 500px; height: 500px; background: #ff9a9e; top: -100px; left: -100px; animation-duration: 15s; }
+    .light-2 { width: 600px; height: 600px; background: #a1c4fd; bottom: -150px; right: -100px; animation-duration: 20s; }
+    .light-3 { width: 400px; height: 400px; background: #fbc2eb; top: 30%; left: 40%; animation-duration: 18s; animation-delay: -5s; }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(150px, 100px) scale(1.2); }
+    }
+
+    /* 2. 더 크고 다이내믹하게 반짝이는 별 */
+    .stars {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      pointer-events: none;
+      z-index: -3;
+      background-image: 
+        radial-gradient(circle at 10% 20%, #ffffff 2px, transparent 3px),
+        radial-gradient(circle at 80% 10%, #ffb6c1 3px, transparent 4px),
+        radial-gradient(circle at 60% 80%, #add8e6 4px, transparent 5px),
+        radial-gradient(circle at 20% 90%, #fffacd 2px, transparent 3px),
+        radial-gradient(circle at 45% 40%, #ffffff 3px, transparent 4px),
+        radial-gradient(circle at 85% 60%, #ffb6c1 2.5px, transparent 3.5px);
+      background-size: 200px 200px;
+      animation: twinkleActive 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkleActive {
+      0% { opacity: 0.2; transform: scale(0.9) rotate(0deg); }
+      100% { opacity: 1; transform: scale(1.1) rotate(2deg); }
+    }
+
+    /* 3. 화면을 가로지르는 적극적인 구름 */
+    .cloud {
+      position: fixed;
+      background: #ffffff;
+      border-radius: 50px;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.8;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+      animation: driftAcross linear infinite; /* 가로지르는 애니메이션 */
+    }
+    
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: #ffffff;
+      border-radius: 50%;
+    }
+
+    @keyframes driftAcross {
+      from { transform: translateX(-300px); }
+      to { transform: translateX(110vw); }
+    }
+
+    /* 구름 크기 및 속도 다변화 */
+    .cloud-1 { width: 180px; height: 60px; top: 10%; animation-duration: 35s; }
+    .cloud-1::before { width: 80px; height: 80px; top: -40px; left: 30px; }
+    .cloud-1::after { width: 60px; height: 60px; top: -25px; right: 30px; }
+
+    .cloud-2 { width: 250px; height: 80px; top: 40%; animation-duration: 50s; animation-delay: -15s; opacity: 0.5; transform: scale(1.5); }
+    .cloud-2::before { width: 110px; height: 110px; top: -50px; left: 40px; }
+    .cloud-2::after { width: 90px; height: 90px; top: -40px; right: 40px; }
+    
+    .cloud-3 { width: 150px; height: 50px; top: 70%; animation-duration: 40s; animation-delay: -10s; }
+    .cloud-3::before { width: 60px; height: 60px; top: -30px; left: 20px; }
+    .cloud-3::after { width: 50px; height: 50px; top: -20px; right: 20px; }
+    /* --- 배경 요소 끝 --- */
+
+
+    /* 헤더 및 본문 레이아웃 */
+    header {
+      text-align: center;
+      margin-bottom: 50px;
+      background: linear-gradient(120deg, rgba(255,154,158,0.9) 0%, rgba(254,207,239,0.9) 100%);
+      backdrop-filter: blur(10px);
+      padding: 35px;
+      border-radius: 50px; 
+      box-shadow: 0 15px 35px rgba(255, 154, 158, 0.3);
+      max-width: 1350px; 
+      margin: 0 auto 50px auto;
+      position: relative;
+      z-index: 10;
+    }
+
+    h1 { 
+      font-weight: 800;
+      font-size: 2.2rem;
+      color: #222;
+      margin: 0 0 10px 0;
+    }
+
+    .subtitle {
+      color: #444;
+      margin: 0;
+      font-weight: 600;
+    }
+
+    .grid { 
+      display: grid; 
+      grid-template-columns: 1fr 1fr; 
+      gap: 40px; 
+      max-width: 1350px; 
+      margin: 0 auto; 
+      position: relative;
+      z-index: 10; /* 배경보다 무조건 위로 */
+    }
+
+    .item { 
+      border-radius: 40px; 
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05); 
+      padding: 25px; 
+      transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1); /* 부드럽고 쫄깃한 트랜지션 */
+      display: flex;
+      flex-direction: column; 
+      will-change: transform, box-shadow;
+      position: relative;
+    }
+
+    .item.color-1 { background-color: #FFF0F5; border: 3px solid #FFB6C1; }
+    .item.color-4 { background-color: #F0F8FF; border: 3px solid #ADD8E6; }
+    .item.color-2 { background-color: #F5FFFA; border: 3px solid #98FB98; }
+    .item.color-3 { background-color: #FFFFF0; border: 3px solid #F0E68C; }
+
+    /* ★ 강력한 상호작용 (Hover Effect) ★ */
+    /* 마우스를 올리면 확 커지면서 고유의 색상으로 밝게 빛남 */
+    .item.color-1:hover { transform: translateY(-15px) scale(1.06); box-shadow: 0 25px 50px rgba(255, 182, 193, 0.6); z-index: 20; }
+    .item.color-4:hover { transform: translateY(-15px) scale(1.06); box-shadow: 0 25px 50px rgba(173, 216, 230, 0.6); z-index: 20; }
+    .item.color-2:hover { transform: translateY(-15px) scale(1.06); box-shadow: 0 25px 50px rgba(152, 251, 152, 0.6); z-index: 20; }
+    .item.color-3:hover { transform: translateY(-15px) scale(1.06); box-shadow: 0 25px 50px rgba(240, 230, 140, 0.7); z-index: 20; }
+
+    /* 텍스트 컨테이너 (내용물 텍스트는 원본 유지) */
+    .header-area {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding: 0 10px;
+    }
+
+    .title { 
+      font-size: 1.15rem;
+      font-weight: 800; 
+      color: #222;
+    }
+
+    .tag {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .tag.static { background-color: #FF8C00; }
+    .tag.dynamic { background-color: #1E90FF; }
+
+    /* p5.js 컨테이너 */
+    .iframe-container {
+      width: 100%;
+      background-color: #ffffff;
+      border-radius: 25px; 
+      overflow: hidden; 
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: inset 0 3px 10px rgba(0,0,0,0.06);
+      flex-grow: 1; 
+      padding: 15px 0; 
+    }
+
+    iframe { 
+      border: none; 
+      overflow: hidden;
+      border-radius: 12px;
+    }
+
+    .size-landscape { width: 620px; height: 420px; }
+    .size-portrait { width: 420px; height: 620px; }
+  </style>
+</head>
+<body>
+  
+  <div class="stars"></div>
+  <div class="ambient-light light-1"></div>
+  <div class="ambient-light light-2"></div>
+  <div class="ambient-light light-3"></div>
+  <div class="cloud cloud-1"></div>
+  <div class="cloud cloud-2"></div>
+  <div class="cloud cloud-3"></div>
+
+  <header>
+    <h1>나의 p5.js 포트폴리오</h1>
+    <p class="subtitle">정적 추상화부터 동적 캐릭터까지, p5.js를 활용한 창작물입니다.</p>
+  </header>
+  
+  <div class="grid">
+    
+    <div class="item color-1">
+      <div class="header-area">
+        <div class="title">과제 1: 추상화 그리기</div>
+        <div class="tag static">정적 작품</div>
+      </div>
+      <div class="iframe-container">
+        <iframe class="size-landscape" src="project1/index.html" scrolling="no" title="과제 1"></iframe>
+      </div>
+    </div>
+
+    <div class="item color-4">
+      <div class="header-area">
+        <div class="title">과제 4: 움직이는 추상화 그리기</div>
+        <div class="tag dynamic">동적 작품</div>
+      </div>
+      <div class="iframe-container">
+        <iframe class="size-landscape" src="project4/index.html" scrolling="no" title="과제 4"></iframe>
+      </div>
+    </div>
+
+    <div class="item color-2">
+      <div class="header-area">
+        <div class="title">과제 2: 캐릭터 그리기</div>
+        <div class="tag static">정적 작품</div>
+      </div>
+      <div class="iframe-container">
+        <iframe class="size-portrait" src="project2/index.html" scrolling="no" title="과제 2"></iframe>
+      </div>
+    </div>
+
+    <div class="item color-3">
+      <div class="header-area">
+        <div class="title">과제 3: 움직이는 캐릭터 그리기</div>
+        <div class="tag dynamic">동적 작품</div>
+      </div>
+      <div class="iframe-container">
+        <iframe class="size-landscape" src="project3/index.html" scrolling="no" title="과제 3"></iframe>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>
